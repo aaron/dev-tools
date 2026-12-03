@@ -1,4 +1,4 @@
-keybinds clear-defaults=true {
+keybinds clear-defaults=true primary="Super" {
     locked {
         bind "Ctrl g" { SwitchToMode "normal"; }
     }
@@ -460,3 +460,7 @@ show_startup_tips false
 // Default: true
 //
 // show_release_notes false
+terminal {
+    font "CaskaydiaMono Nerd Font Mono"
+    font_size 16
+}
