@@ -45,6 +45,7 @@ alias rc='bin/rubocop'
 alias rt='bin/rails test'
 alias rta='bin/rails test:all'
 alias rtc="rt;rc"
+alias rts='bin/rails test:system'
 
 # File system
 alias ls='eza -lh --group-directories-first --icons=auto'
