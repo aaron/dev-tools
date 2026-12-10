@@ -16,6 +16,7 @@ brew install -q eza
 brew install -q fzf
 brew install -q zoxide
 brew install -q wget
+brew install -q puma-dev
 
 # Add global git configs
 git config --global init.defaultBranch main
