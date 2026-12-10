@@ -1,0 +1,52 @@
+#!/usr/bin/env sh
+
+set -eu
+
+if [ "$(id -u)" -eq 0 ]; then
+  echo "Run this script as your regular user, without sudo." >&2
+  exit 1
+fi
+
+NEWSYSLOG_HOME="${HOME:?HOME must be set}"
+NEWSYSLOG_USER="$(id -un)"
+export NEWSYSLOG_HOME NEWSYSLOG_USER
+
+repo_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)"
+set -- "$repo_dir"/newsyslog/*.conf
+if [ ! -f "$1" ]; then
+  echo "No newsyslog templates found in $repo_dir/newsyslog." >&2
+  exit 1
+fi
+
+temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/setup-newsyslog.XXXXXX")"
+trap 'for file in "$temp_dir"/*.conf; do [ ! -f "$file" ] || rm -f "$file"; done; rmdir "$temp_dir"' EXIT
+
+for template; do
+  name="$(basename "$template")"
+  rendered="$temp_dir/$name"
+  destination="/private/etc/newsyslog.d/$name"
+
+  awk '
+    {
+      line = $0
+      result = ""
+      while (match(line, /@HOME@|@USER@/)) {
+        token = substr(line, RSTART, RLENGTH)
+        value = token == "@HOME@" ? ENVIRON["NEWSYSLOG_HOME"] : ENVIRON["NEWSYSLOG_USER"]
+        result = result substr(line, 1, RSTART - 1) value
+        line = substr(line, RSTART + RLENGTH)
+      }
+      print result line
+    }
+  ' "$template" >"$rendered"
+
+  newsyslog -n -r -f "$rendered"
+
+  if [ -e "$destination" ] && cmp -s "$destination" "$rendered"; then
+    echo "$destination is already up to date."
+    continue
+  fi
+
+  sudo install -o root -g wheel -m 644 "$rendered" "$destination"
+  echo "Installed $destination."
+done

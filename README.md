@@ -24,6 +24,15 @@ Symlink Dotfiles
 ln -s dotfiles/.file/path ~/.file/path
 ```
 
+## Log rotation
+
+Run `bin/setup-newsyslog` as your regular user to create or update the
+newsyslog configurations. The script renders every `.conf` template in
+`newsyslog/` with your home directory and username, validates it without
+rotating logs, and uses `sudo` to install it under `/private/etc/newsyslog.d/`.
+It leaves matching files alone and replaces changed files without prompting.
+Run it again after updating the templates.
+
 ## Environment Setup
 
 ## Install Homebrew
