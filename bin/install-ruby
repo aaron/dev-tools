@@ -21,4 +21,9 @@ fi
 rbenv rehash
 rbenv global "$RUBY_VERSION"
 gem update --system
+if ! RBENV_VERSION="$RUBY_VERSION" gem install ruby-lsp ruby-lsp-rails --no-document; then
+  echo "Error: Failed to install Ruby LSP gems for Ruby version $RUBY_VERSION." >&2
+  exit 1
+fi
+rbenv rehash
 rbenv versions
