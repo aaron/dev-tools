@@ -6,6 +6,12 @@ return {
     opts = {
       servers = {
         ruby_lsp = {
+          cmd = { vim.fn.expand("~/.rbenv/shims/ruby-lsp") },
+          capabilities = {
+            general = {
+              positionEncodings = { "utf-16" },
+            },
+          },
           init_options = {
             addonSettings = {
               ["Ruby LSP Rails"] = {
